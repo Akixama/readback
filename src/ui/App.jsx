@@ -34,7 +34,7 @@ export default function App() {
   const said = result && lines(result);
   const status = stage === 'tunnel' ? `Opening a private route, ${secs}s. Usually 15 to 50` : stage === 'again' ? `That route was dead, trying another, ${secs}s` : stage === 'run' ? `Running on your device, ${secs}s` : view.kind === 'recorded' && view.at ? `Recorded from the live chain, ${new Date(view.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : view.kind === 'live' && result ? `Live, block ${result.stats.block.toLocaleString('en-US')}, through Nym` : 'Nothing checked yet';
   return <>
-    <header className="bar"><a className="logo" href="#top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h18M1 14h11" stroke="currentColor" strokeWidth="3" /></svg>Readback</a><nav><a href="#sees">What the server sees</a><a href="#limits">Limits</a></nav></header>
+    <header className="bar"><a className="logo" href="#top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h18M1 14h11" stroke="currentColor" strokeWidth="3" /></svg>Readback</a><nav><a href="#sees">What the server sees</a><a href="#limits">Limits</a><a href="https://github.com/Akixama/readback">Code</a></nav></header>
     <main id="top">
       <section className="hero"><h1>See what a transaction does before you sign it</h1><p>Most checks send your unsigned transaction to a company first. Readback runs it on your own device, and fetches what it needs through the Nym mixnet, so the call is never handed over.</p></section>
       <section className="tool" aria-label="Check a transaction" onPointerDownCapture={early} onFocusCapture={early}>
