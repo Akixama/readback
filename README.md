@@ -25,6 +25,17 @@ Prefer the terminal? `npm install && npm test`, then `npm run live`, which compa
 | No direct fallback: if Nym fails, the check fails | It is slow to start, and some Nym routes carry nothing |
 | Compared with a real node: 50 of 50 transactions in one live block | Your BNB balance is not checked, because asking would name you |
 
+## For the Nym track
+
+| The track asks for | Where it is |
+|---|---|
+| Every flow marked mixnet or clearnet, with exceptions explained | [Routing report, part 1](ROUTING-REPORT.md#1-every-flow) |
+| Source IP with and without the mixnet | [Part 3](ROUTING-REPORT.md#3-source-address) |
+| A check that stops an accidental bypass | [Part 4](ROUTING-REPORT.md#4-leak-check), and the browser refuses direct calls |
+| Three or more flows timed both ways | [Part 5](ROUTING-REPORT.md#5-time) |
+| Working on BNB Chain | The live site, on mainnet. `npm run live` compares a whole block with a real node |
+| Use of the BNB stack | CAS20 tokens (BEP-702) and the millisecond clock (BEP-706) run on your device, along with PancakeSwap, BEP-20 and Safe transactions |
+
 ## Run it
 
 ```bash
