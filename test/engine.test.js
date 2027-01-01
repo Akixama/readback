@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { runLocally } from '../src/engine.js'; import { chainNode } from '../src/node.js';
+const ME = '0x' + '11'.repeat(20), C = '0x' + 'cc'.repeat(20), w = (n) => '0x' + BigInt(n).toString(16).padStart(64, '0');
+const server = (codes, slots) => chainNode('https://server.test', async (_u, i) => new Response(JSON.stringify(JSON.parse(i.body).map(({ id, method, params: [a, b] }) => ({ id, result: method === 'eth_getBlockByNumber' ? { number: '0x64', timestamp: '0x6a000000', gasLimit: '0x5f5e100', miner: ME } : method === 'eth_getBalance' ? '0x0' : method === 'eth_getCode' ? codes[a] || '0x' : slots[`${a}_${Number(b)}`] || w(0) })))));
+test('a slot cleared during the run reads back as zero', async () => { // slot1 = 0, then return slot1
+  const { result } = await runLocally({ node: server({ [C]: '0x600060015560015460005260206000f3' }, { [C + '_1']: w(7) }), sender: ME, program: async (fork) => (await fork()).call({ to: C }) }); assert.equal(BigInt(result.output), 0n); });

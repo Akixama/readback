@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Readback: try it with an empty wallet</title>
+    <meta name="theme-color" content="#0c0b0a">
+    <link rel="icon" href="./favicon.svg">
+  </head>
+  <body>
+    <main class="try">
+      <h1>Try it with an empty wallet</h1>
+      <p>Each button asks your wallet for something a site might ask for. Readback should open first. You need the extension and any wallet, but no BNB.</p>
+      <div id="wallets"></div>
+      <p id="status" role="status">Pick your wallet</p>
+      <ul id="asks"></ul>
+      <p>Permissions here go to an address nobody controls, and this page never sends your signatures anywhere. Press Stop unless you want to see your wallet open too.</p>
+    </main>
+    <script type="module" src="/src/ui/try.js"></script>
+  </body>
+</html>

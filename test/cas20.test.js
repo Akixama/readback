@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { keccak_256 } from '@noble/hashes/sha3.js';
+import { readback } from '../src/readback.js'; import { chainNode } from '../src/node.js'; import { lines } from '../src/words.js';
+const ME = '0x' + '11'.repeat(20), YOU = '0x' + '22'.repeat(20), T = '0xca52000000000000000000a77c11991a16617777', REG = '0x7020000000000000000000000000000000000002';
+const k = (h) => BigInt('0x' + Buffer.from(keccak_256(Buffer.from(h, 'hex'))).toString('hex')), w = (n) => BigInt(n).toString(16).padStart(64, '0'), at = (s, ...keys) => keys.reduce((a, x) => k(w(x) + w(a)), s);
+const CORE = 0x562aafeb82006b6968827b59606253289ba8bc22c7d434d71765d5b3a068af00n, ASSET = 0xff1f981cfcfd1795c7002397f3fa439537651c7544b1d579931b62466060ae00n, POL = 0x2e7731329603a38e578303ba37c039549397ad42853922c474dfc3cb33d7b000n;
+const server = (more = []) => { const m = new Map([[T, CORE + 1n, BigInt('0x' + Buffer.from('GEM').toString('hex').padEnd(62, '0') + '06')], [T, at(CORE + 4n, ME), 1000n], ...more].map(([a, s, v]) => [a + s, '0x' + w(v)]));
+  return chainNode('https://server.test', async (_u, i) => new Response(JSON.stringify(JSON.parse(i.body).map(({ id, method, params: [a, b] }) => ({ id, result: method === 'eth_getBlockByNumber' ? { number: '0x64', timestamp: '0x6a000000', gasLimit: '0x5f5e100', miner: YOU } : method === 'eth_getBalance' ? '0x0' : method === 'eth_getCode' ? (a === T ? '0xef' : '0x') : m.get(a + BigInt(b)) || '0x' + w(0) }))))); };
+const send = { from: ME, to: T, data: '0xa9059cbb' + w(YOU) + w(100) }, run = (tx, more) => readback(tx, { node: server(more) });
+test('sending a CAS20 token shows what leaves', async () => { const r = await run(send); assert.equal(r.ok, true); assert.equal(r.changes[0].symbol, 'GEM'); assert.equal(r.changes[0].amount, -100n); assert.match(JSON.stringify(lines(r), (_, v) => typeof v === 'bigint' ? String(v) : v), /Unverified CAS20 token/); });
+test('approving a CAS20 token is reported', async () => { const r = await run({ ...send, data: '0x095ea7b3' + w(YOU) + w(7) }); assert.equal(r.approvals[0].spender, YOU); assert.equal(r.approvals[0].amount, 7n); });
+test('a paused token says so', async () => { const r = await run(send, [[T, CORE + 11n, 1n]]); assert.equal(r.ok, false); assert.equal(r.reason, 'This token is paused'); });
+test('a blocked sender is told who refuses', async () => { const r = await run(send, [[T, CORE + 9n, 5n], [REG, at(POL + 1n, 5n, ME), 1n]]); assert.equal(r.ok, false); assert.match(r.reason, /issuer does not allow/); });
+test('a token counted in other units says so', async () => assert.match(JSON.stringify(lines(await run(send, [[T, ASSET + 1n, 2n * 10n ** 18n]])), (_, v) => typeof v === 'bigint' ? String(v) : v), /counts each one as 2/));
+test('issuer-only methods are unknown, not guessed', async () => { await assert.rejects(run({ ...send, data: '0x40c10f19' + w(YOU) + w(1) }), /cannot run yet/); });
+test('a CAS20 address with no token refuses', async () => { const r = await run({ ...send, to: T.slice(0, -1) + '8' }); assert.equal(r.ok, false); });
