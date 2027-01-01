@@ -57,7 +57,7 @@ To try it without money, open `/try.html` on the site with an empty wallet. Othe
 
 ## Speed and data
 
-Opening a private route and connecting through it usually takes 25 to 40 seconds, and a minute or more when a route turns out to be dead, about one time in six. To help, it starts early: when a site connects to your wallet, on your first click on a page where you are already connected, or when you first touch the form on the website. Later checks reuse it.
+Opening a private route and connecting through it usually takes 25 to 40 seconds, and a minute or more when a route turns out to be dead, about one time in six on a good line and more often on a poor one. To help, it starts early: when a site connects to your wallet, on your first click on a page where you are already connected, or when you first touch the form on the website. Later checks reuse it.
 
 The code of popular contracts ships with Readback, since deployed code cannot change, and likely reads are asked for together. Balances and prices always come from the chain. The first try uses one of 70 Nym exits that passed a public health check; after that Nym picks. Run `node scripts/known.js` to rebuild the contract list.
 
